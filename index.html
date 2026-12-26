@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satu Langit — Ruang Kecil Kita</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-a: #fdf6ec;
+      --bg-b: #eef6f1;
+      --bg-c: #edf2fb;
+      --ink: #303942;
+      --ink-soft: #5f6c78;
+      --ink-muted: #84929e;
+      --card: rgba(255, 253, 249, 0.86);
+      --card-solid: #fffdf9;
+      --line: rgba(68, 86, 102, 0.14);
+      --shadow: 0 18px 40px rgba(56, 72, 88, 0.10);
+
+      --peach: #f4b89c;
+      --peach-deep: #cf7d59;
+      --peach-soft: #fef0e8;
+
+      --sage: #8fc0a9;
+      --sage-deep: #4e876e;
+      --sage-soft: #eaf5ef;
+
+      --sky: #8ebce6;
+      --sky-deep: #4d81b5;
+      --sky-soft: #ebf3fc;
+
+      --butter: #f2d37c;
+      --butter-deep: #b89128;
+      --butter-soft: #fdf6df;
+
+      --lilac: #bfb1e8;
+      --lilac-deep: #715fb0;
+      --lilac-soft: #f2eefc;
+
+      --teal: #82c8c5;
+      --teal-deep: #3d8c88;
+      --teal-soft: #e9f7f6;
+
+      --glow-1: rgba(252, 214, 186, 0.55);
+      --glow-2: rgba(186, 224, 246, 0.55);
+      --glow-3: rgba(204, 234, 214, 0.55);
+      --floater-color: rgba(207, 125, 89, 0.38);
+      --hero-em: #cf7d59;
+    }
+
+    body[data-sky="pagi"] {
+      --bg-a: #fffaf0;
+      --bg-b: #eef8fc;
+      --bg-c: #f2f9f1;
+      --glow-1: rgba(255, 232, 168, 0.65);
+      --glow-2: rgba(186, 226, 250, 0.6);
+      --glow-3: rgba(200, 236, 212, 0.5);
+      --floater-color: rgba(184, 145, 40, 0.42);
+      --hero-em: #4d81b5;
+    }
+
+    body[data-sky="senja"] {
+      --bg-a: #fef0e6;
+      --bg-b: #fae8ee;
+      --bg-c: #ece8f8;
+      --glow-1: rgba(248, 190, 152, 0.62);
+      --glow-2: rgba(226, 192, 238, 0.55);
+      --glow-3: rgba(252, 220, 178, 0.5);
+      --floater-color: rgba(207, 125, 89, 0.45);
+      --hero-em: #cf7d59;
+    }
+
+    body[data-sky="malam"] {
+      --bg-a: #1a2138;
+      --bg-b: #232a47;
+      --bg-c: #1c2d42;
+      --ink: #eef2f8;
+      --ink-soft: #c2cde0;
+      --ink-muted: #93a1b9;
+      --card: rgba(34, 42, 68, 0.80);
+      --card-solid: #232c48;
+      --line: rgba(205, 219, 245, 0.16);
+      --shadow: 0 20px 44px rgba(10, 14, 28, 0.42);
+      --glow-1: rgba(113, 95, 176, 0.34);
+      --glow-2: rgba(77, 129, 181, 0.30);
+      --glow-3: rgba(242, 211, 124, 0.18);
+      --floater-color: rgba(248, 228, 156, 0.72);
+      --hero-em: #f2d37c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 12%, var(--glow-1) 0%, transparent 42%),
+        radial-gradient(circle at 88% 15%, var(--glow-2) 0%, transparent 40%),
+        radial-gradient(circle at 75% 86%, var(--glow-3) 0%, transparent 44%),
+        linear-gradient(155deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+      transition: background 0.6s ease, color 0.4s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Layer */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floater {
+      position: absolute;
+      color: var(--floater-color);
+      opacity: 0.65;
+      animation: floatSlow var(--dur, 12s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      user-select: none;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(-22px) rotate(16deg) scale(1.1); }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 56px;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 20px rgba(40, 56, 72, 0.06);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--hero-em);
+      box-shadow: 0 0 0 4px rgba(207, 125, 89, 0.18);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.22); opacity: 0.72; }
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sky-group {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .sky-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sky-btn.active {
+      background: var(--hero-em);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(48, 57, 66, 0.16);
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--hero-em);
+    }
+
+    .pill-btn.active {
+      background: var(--sage-soft);
+      color: #2f5b46;
+      border-color: var(--sage);
+    }
+
+    body[data-sky="malam"] .pill-btn.active {
+      background: rgba(143, 192, 169, 0.22);
+      color: #dff5ea;
+    }
+
+    /* Hero section */
+    .hero {
+      text-align: center;
+      max-width: 780px;
+      margin: 4px auto 22px;
+    }
+
+    .hero-script {
+      font-family: 'Caveat', cursive;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--hero-em);
+      margin-bottom: 2px;
+    }
+
+    .hero h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      line-height: 1.1;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--hero-em);
+    }
+
+    .hero p {
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: var(--ink-soft);
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    /* Live LDR Dashboard Strip */
+    .ldr-strip {
+      display: grid;
+      grid-template-columns: 1.2fr 1.6fr 1.2fr;
+      gap: 14px;
+      margin: 22px auto 16px;
+      align-items: stretch;
+    }
+
+    .strip-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 16px 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .clock-card {
+      align-items: center;
+      text-align: center;
+    }
+
+    .clock-role {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .clock-name {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 600;
+    }
+
+    .clock-time {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 4px 0 2px;
+      color: var(--hero-em);
+    }
+
+    .clock-city {
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .bridge-card {
+      text-align: center;
+      gap: 8px;
+    }
+
+    .bridge-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--butter-soft);
+      color: #6b5314;
+      border: 1px solid rgba(184, 145, 40, 0.25);
+    }
+
+    .stat-chip.meet {
+      background: var(--sage-soft);
+      color: #2f5b46;
+      border-color: rgba(78, 135, 110, 0.26);
+    }
+
+    .sky-bridge {
+      position: relative;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 6px;
+    }
+
+    .sky-bridge-line {
+      width: 100%;
+      border-top: 2px dashed var(--hero-em);
+      opacity: 0.55;
+      position: relative;
+    }
+
+    .sky-plane {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -56%);
+      font-size: 1.25rem;
+      animation: glidePlane 4.2s ease-in-out infinite;
+    }
+
+    @keyframes glidePlane {
+      0%, 100% { transform: translate(-80px, -56%) rotate(-6deg); }
+      50% { transform: translate(80px, -68%) rotate(6deg); }
+    }
+
+    .bridge-quote {
+      font-size: 0.84rem;
+      font-style: italic;
+      color: var(--ink-soft);
+    }
+
+    /* Mood Bar */
+    .mood-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .mood-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .mood-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mood-btn:hover { transform: translateY(-2px); }
+    .mood-btn.active {
+      background: var(--hero-em);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 18px rgba(48, 57, 66, 0.16);
+    }
+
+    .mood-reply {
+      width: 100%;
+      text-align: center;
+      font-family: 'Caveat', cursive;
+      font-size: 1.42rem;
+      color: var(--hero-em);
+      margin-top: 2px;
+      min-height: 28px;
+    }
+
+    /* Section Header */
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 8px 0 14px;
+    }
+
+    .section-title h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+    }
+
+    .section-title span {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* 6 Interactive Keepsake Capsules Grid */
+    .capsule-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .capsule-card {
+      position: relative;
+      border-radius: 26px;
+      padding: 22px 22px 20px;
+      background: var(--card);
+      border: 1.5px solid var(--c-border, var(--line));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 235px;
+      transform-style: preserve-3d;
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+      overflow: hidden;
+      text-align: left;
+      font-family: inherit;
+      color: var(--ink);
+    }
+
+    .capsule-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--c-bg, transparent);
+      opacity: 0.72;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    body[data-sky="malam"] .capsule-card::before {
+      opacity: 0.14;
+    }
+
+    .capsule-card:hover {
+      box-shadow: 0 24px 48px rgba(42, 56, 72, 0.16);
+      border-color: var(--c-accent, var(--hero-em));
+    }
+
+    .capsule-card:hover::before { opacity: 0.92; }
+    body[data-sky="malam"] .capsule-card:hover::before { opacity: 0.22; }
+
+    .capsule-top,
+    .capsule-bottom {
+      position: relative;
+      z-index: 1;
+    }
+
+    .capsule-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .capsule-num {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      color: #303942;
+    }
+
+    .capsule-status {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--c-deep, var(--ink-muted));
+    }
+
+    body[data-sky="malam"] .capsule-status {
+      color: var(--ink-soft);
+    }
+
+    .capsule-icon-wrap {
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 22px rgba(48, 57, 66, 0.08);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .capsule-card:hover .capsule-icon-wrap {
+      transform: translateY(-4px) rotate(-6deg) scale(1.06);
+    }
+
+    .capsule-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.28rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      line-height: 1.2;
+    }
+
+    .capsule-desc {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    .capsule-bottom {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--c-deep, var(--hero-em));
+    }
+
+    body[data-sky="malam"] .capsule-bottom {
+      color: var(--hero-em);
+    }
+
+    .capsule-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.82);
+      color: #303942;
+      transition: transform 0.25s ease;
+    }
+
+    .capsule-card:hover .capsule-arrow {
+      transform: translateX(4px);
+    }
+
+    /* Sticky Notes Corkboard Section */
+    .board-section {
+      margin-top: 34px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .board-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .board-header h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.38rem;
+      font-weight: 600;
+    }
+
+    .board-header p {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+    }
+
+    .note-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .note-input {
+      flex: 1;
+      min-width: 210px;
+      padding: 11px 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--line);
+      background: var(--card-solid);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .note-input:focus { border-color: var(--hero-em); }
+
+    .color-dots {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .swatch.active {
+      border-color: var(--ink);
+      transform: scale(1.15);
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .sticky-note {
+      position: relative;
+      border-radius: 16px;
+      padding: 16px 16px 14px;
+      color: #2f3840;
+      box-shadow: 0 10px 22px rgba(48, 57, 66, 0.08);
+      transform: rotate(var(--rot, 0deg));
+      transition: transform 0.22s ease;
+      min-height: 116px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sticky-note:hover {
+      transform: rotate(0deg) translateY(-4px);
+    }
+
+    .sticky-note p {
+      font-family: 'Caveat', cursive;
+      font-size: 1.38rem;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .sticky-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.72;
+    }
+
+    .note-del {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+
+    .note-del:hover { background: rgba(0, 0, 0, 0.08); }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--btn-bg, var(--peach-deep));
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(48, 57, 66, 0.14);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(0.96); }
+
+    .btn-soft {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card-solid);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-soft:hover { border-color: var(--hero-em); transform: translateY(-1px); }
+
+    /* Modal System */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 30, 44, 0.46);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      width: min(680px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card-solid);
+      color: var(--ink);
+      border-radius: 28px;
+      border: 2px solid var(--m-accent, var(--line));
+      box-shadow: 0 28px 64px rgba(18, 26, 40, 0.30);
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-banner {
+      padding: 24px 26px 18px;
+      position: relative;
+      border-bottom: 1px solid var(--line);
+      border-radius: 26px 26px 0 0;
+      color: #2c353e;
+    }
+
+    .modal-kicker {
+      font-family: 'Caveat', cursive;
+      font-size: 1.4rem;
+      font-weight: 700;
+      opacity: 0.8;
+      display: block;
+    }
+
+    .modal-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.5rem, 3vw, 1.95rem);
+      font-weight: 600;
+      padding-right: 40px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(48, 57, 66, 0.14);
+      background: rgba(255, 255, 255, 0.88);
+      color: #303942;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .modal-close:hover { transform: rotate(90deg) scale(1.06); }
+
+    .modal-body {
+      padding: 22px 26px 26px;
+      line-height: 1.62;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px 18px;
+      border-top: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    /* Inside 01: Open When Envelopes */
+    .env-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .env-btn {
+      position: relative;
+      border: 1.5px solid rgba(207, 125, 89, 0.28);
+      background: var(--peach-soft);
+      color: #4b3328;
+      border-radius: 18px;
+      padding: 16px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .env-btn:hover { transform: translateY(-2px); border-color: var(--peach-deep); }
+    .env-btn.opened { background: #fff9f5; border-style: dashed; }
+    .env-btn strong { display: block; font-size: 0.94rem; margin-bottom: 3px; }
+    .env-btn span { font-size: 0.78rem; opacity: 0.75; }
+
+    .letter-view {
+      margin-top: 14px;
+      background: #fffdf7;
+      color: #363e45;
+      border: 1.5px solid #edd9be;
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: inset 0 2px 10px rgba(207, 125, 89, 0.08);
+      animation: popUp 0.28s ease;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .letter-view h3 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.15rem;
+      color: var(--peach-deep);
+      margin-bottom: 8px;
+    }
+
+    .letter-view p { font-size: 0.94rem; line-height: 1.7; }
+    .letter-sign {
+      margin-top: 12px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.5rem;
+      color: var(--peach-deep);
+    }
+
+    /* Inside 02: Tombol Rindu & Peluk */
+    .hug-stage {
+      background: linear-gradient(145deg, #f1eefb, #eaf3fc);
+      border: 1px solid #d4caf0;
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      color: #3a345c;
+    }
+
+    .pulse-ring-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 10px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid var(--lilac-deep);
+      opacity: 0.35;
+      animation: rippleOut 2.2s ease-out infinite;
+    }
+
+    .pulse-ring:nth-child(2) { animation-delay: 1.1s; }
+
+    @keyframes rippleOut {
+      0% { transform: scale(0.75); opacity: 0.55; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    .pulse-core {
+      position: relative;
+      z-index: 1;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #917ed1, #cf7d59);
+      color: #fff;
+      font-size: 2rem;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(113, 95, 176, 0.34);
+      transition: transform 0.14s ease;
+    }
+
+    .pulse-core:active { transform: scale(0.9); }
+
+    .touch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .touch-btn {
+      border: 1px solid #d0c6ee;
+      background: #fff;
+      color: #3a345c;
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .touch-btn:hover { transform: translateY(-2px); border-color: var(--lilac-deep); }
+    .touch-count {
+      background: var(--lilac-soft);
+      color: var(--lilac-deep);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .hug-log {
+      margin-top: 14px;
+      text-align: left;
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      max-height: 110px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .hug-log-item {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--lilac-soft);
+      color: #3f3668;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Inside 03: Toples Hal Kecil */
+    .jar-stage {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    .jar-svg {
+      width: 150px;
+      height: 164px;
+      margin: 0 auto 10px;
+      display: block;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .jar-svg:hover { transform: rotate(-4deg) scale(1.04); }
+    .jar-shake { animation: jarShake 0.45s ease; }
+
+    @keyframes jarShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-8deg); }
+      50% { transform: rotate(8deg); }
+      75% { transform: rotate(-5deg); }
+    }
+
+    .drawn-paper {
+      margin: 14px auto;
+      max-width: 460px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: var(--butter-soft);
+      color: #4f4118;
+      border: 1.5px dashed #d4b559;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.04rem;
+      line-height: 1.55;
+      animation: popUp 0.26s ease;
+    }
+
+    /* Inside 04: Kupon Manja */
+    .coupon-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .coupon-card {
+      position: relative;
+      border: 2px dashed var(--sage);
+      background: var(--sage-soft);
+      color: #274a3a;
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .coupon-card:hover { transform: translateY(-2px); }
+    .coupon-card.used { opacity: 0.62; background: #f2f5f3; border-color: #a9bdb2; }
+    .coupon-card h4 { font-family: 'Fraunces', Georgia, serif; font-size: 1rem; }
+    .coupon-card p { font-size: 0.8rem; opacity: 0.85; }
+    .coupon-stamp {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1.5px solid #3c7058;
+      color: #3c7058;
+      padding: 2px 7px;
+      border-radius: 6px;
+      transform: rotate(8deg);
+    }
+
+    /* Inside 05: Mixtape Vinyl */
+    .vinyl-box {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px;
+      border-radius: 22px;
+      background: var(--teal-soft);
+      color: #214c4a;
+      border: 1px solid #bce2df;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .vinyl-disc {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #fdf6ec 0 14%, #cf7d59 14% 26%, #26313a 27% 100%);
+      box-shadow: 0 10px 24px rgba(33, 76, 74, 0.24);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .vinyl-disc.spinning { animation: spinDisc 4s linear infinite; }
+    @keyframes spinDisc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .vinyl-meta { flex: 1; min-width: 190px; }
+    .vinyl-meta h3 { font-family: 'Fraunces', Georgia, serif; font-size: 1.2rem; }
+    .vinyl-meta p { font-size: 0.84rem; opacity: 0.82; margin: 3px 0 10px; }
+
+    .track-list { display: flex; flex-direction: column; gap: 8px; }
+    .track-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--card-solid);
+      border: 1.5px solid var(--line);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .track-row.active {
+      border-color: var(--teal-deep);
+      background: var(--teal-soft);
+      color: #214c4a;
+    }
+
+    .track-row strong { display: block; font-size: 0.92rem; }
+    .track-row span { font-size: 0.78rem; color: var(--ink-muted); }
+
+    /* Inside 06: Rencana Kencan Pertama */
+    .progress-wrap {
+      background: var(--sky-soft);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      color: #284b6e;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(77, 129, 181, 0.18);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--sky), var(--sage-deep));
+      transition: width 0.35s ease;
+    }
+
+    .bucket-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .bucket-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: var(--card-solid);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .bucket-item.done {
+      background: var(--sky-soft);
+      border-color: var(--sky);
+      color: #2e4e6e;
+    }
+
+    .bucket-item.done .b-text { text-decoration: line-through; opacity: 0.75; }
+    .b-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--sky-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .bucket-item.done .b-check { background: var(--sky-deep); color: #fff; }
+
+    .inline-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .inline-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--card-solid);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .inline-input:focus { border-color: var(--hero-em); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-field { margin-bottom: 12px; }
+    .form-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+
+    .form-field input, .form-field select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--card-solid);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #28333d;
+      color: #fffdf8;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 12px 26px rgba(18, 26, 40, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .capsule-grid { grid-template-columns: repeat(2, 1fr); }
+      .ldr-strip { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .capsule-grid, .env-grid, .coupon-grid, .touch-grid, .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .shell { padding: 14px 14px 44px; }
+      .modal-body, .modal-banner { padding-left: 18px; padding-right: 18px; }
+    }
+  </style>
+</head>
+<body data-sky="senja">
+  <div class="ambient-layer" id="ambientLayer" aria-hidden="true"></div>
+
+  <main class="shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span id="brandText">Satu Langit · Kamu &amp; Dia</span>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="sky-group" role="group" aria-label="Pilih suasana langit">
+          <button class="sky-btn" data-sky-choice="pagi" type="button">Pagi</button>
+          <button class="sky-btn active" data-sky-choice="senja" type="button">Senja</button>
+          <button class="sky-btn" data-sky-choice="malam" type="button">Malam</button>
+        </div>
+
+        <button class="pill-btn active" id="soundToggleBtn" type="button" aria-pressed="true">
+          <span id="soundIcon">♪</span>
+          <span id="soundLabel">Suara Aktif</span>
+        </button>
+
+        <button class="pill-btn" id="settingsBtn" type="button">
+          <span>✎</span>
+          <span>Atur Kita</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-script" id="heroScript">ruang kecil untuk dua kota yang saling merindukan</div>
+      <h1>Di Bawah <em>Satu Langit</em></h1>
+      <p id="heroDesc">
+        Bukan cuma jarak yang memisahkan kita, tapi juga ribuan cerita kecil yang selalu ingin segera diceritakan. Klik tiap kapsul di bawah untuk buka kejutan, kirim peluk, atau titip catatan manis.
+      </p>
+    </section>
+
+    <!-- Dynamic Dual-Clock & Connection Strip -->
+    <section class="ldr-strip" aria-label="Waktu dan koneksi jarak jauh">
+      <div class="strip-card clock-card">
+        <span class="clock-role">Di sini</span>
+        <div class="clock-name" id="nameA">Kamu</div>
+        <div class="clock-time" id="timeA">--:--</div>
+        <div class="clock-city" id="cityA">Jakarta · WIB</div>
+      </div>
+
+      <div class="strip-card bridge-card">
+        <div class="bridge-top">
+          <span class="stat-chip" id="daysTogetherChip">♡ Bersama 0 hari</span>
+          <span class="stat-chip meet" id="meetupChip">✈ Ketemu: Belum ditentukan</span>
+        </div>
+        <div class="sky-bridge" aria-hidden="true">
+          <div class="sky-bridge-line">
+            <span class="sky-plane" id="bridgeIcon">🕊️</span>
+          </div>
+        </div>
+        <div class="bridge-quote" id="dailyLine">
+          “Selama masih menatap langit yang sama, rasanya kamu tetap dekat.”
+        </div>
+      </div>
+
+      <div class="strip-card clock-card">
+        <span class="clock-role">Di sana</span>
+        <div class="clock-name" id="nameB">Dia</div>
+        <div class="clock-time" id="timeB">--:--</div>
+        <div class="clock-city" id="cityB">Makassar · WITA</div>
+      </div>
+    </section>
+
+    <!-- Interactive Mood Switcher -->
+    <section class="mood-bar" aria-label="Suasana hati sekarang">
+      <span class="mood-label">Mood sekarang:</span>
+      <button class="mood-btn" data-mood="kangen" type="button">🥺 Lagi Kangen</button>
+      <button class="mood-btn" data-mood="peluk" type="button">🫂 Butuh Peluk</button>
+      <button class="mood-btn" data-mood="senyum" type="button">😊 Lagi Senyum</button>
+      <button class="mood-btn" data-mood="capek" type="button">😮‍💨 Agak Capek</button>
+      <button class="mood-btn" data-mood="semangat" type="button">✨ Semangat!</button>
+      <div class="mood-reply" id="moodReply">Pilih salah satu mood di atas buat baca pesan kecilku.</div>
+    </section>
+
+    <!-- 6 Interactive Keepsake Capsules -->
+    <div class="section-title">
+      <h2>Pojok Kecil Kita</h2>
+      <span id="capsuleProgress">0 / 6 pojok sudah disinggahi</span>
+    </div>
+
+    <section class="capsule-grid" id="capsuleGrid" aria-label="Enam kapsul interaktif LDR"></section>
+
+    <!-- Live Sticky Note Board -->
+    <section class="board-section" aria-label="Papan catatan tempel">
+      <div class="board-header">
+        <div>
+          <h2>Papan Catatan Tempel</h2>
+          <p>Tinggalin pesan singkat, gombalan receh, atau pengingat minum air hari ini.</p>
+        </div>
+        <span class="stat-chip" id="noteCountChip">3 catatan</span>
+      </div>
+
+      <form class="note-form" id="noteForm">
+        <input class="note-input" id="noteInput" maxlength="160" placeholder="Tulis pesan manis buat dia..." required>
+        <div class="color-dots" role="group" aria-label="Pilih warna kertas">
+          <button type="button" class="swatch active" data-color="#fef0e8" style="background:#f9d6c2;" aria-label="Peach"></button>
+          <button type="button" class="swatch" data-color="#fdf6df" style="background:#f5e19e;" aria-label="Butter"></button>
+          <button type="button" class="swatch" data-color="#eaf5ef" style="background:#b9dec9;" aria-label="Sage"></button>
+          <button type="button" class="swatch" data-color="#ebf3fc" style="background:#bdd6f2;" aria-label="Sky"></button>
+          <button type="button" class="swatch" data-color="#f2eefc" style="background:#d5c9f2;" aria-label="Lilac"></button>
+        </div>
+        <button class="btn-primary" type="submit" style="--btn-bg: var(--peach-deep);">Tempel ✦</button>
+      </form>
+
+      <div class="notes-grid" id="notesGrid"></div>
+    </section>
+  </main>
+
+  <!-- Capsule Modal -->
+  <div class="modal-overlay" id="capsuleModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-banner" id="modalBanner">
+        <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Tutup">&times;</button>
+        <span class="modal-kicker" id="modalKicker">Pojok 01</span>
+        <h2 class="modal-title" id="modalTitle">Judul</h2>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-soft" id="prevCapBtn" type="button">&larr; Sebelumnya</button>
+        <button class="btn-soft" id="nextCapBtn" type="button">Berikutnya &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal ("Atur Kita") -->
+  <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card" style="--m-accent: var(--sage);">
+      <div class="modal-banner" style="background: linear-gradient(135deg, #eaf5ef, #ebf3fc);">
+        <button class="modal-close" id="settingsCloseBtn" type="button" aria-label="Tutup">&times;</button>
+        <span class="modal-kicker">personalisasi</span>
+        <h2 class="modal-title" id="settingsTitle">Atur Kita Berdua</h2>
+      </div>
+      <div class="modal-body">
+        <form id="settingsForm">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="inNameA">Namamu</label>
+              <input id="inNameA" type="text" maxlength="24" required>
+            </div>
+            <div class="form-field">
+              <label for="inNameB">Nama dia</label>
+              <input id="inNameB" type="text" maxlength="24" required>
+            </div>
+            <div class="form-field">
+              <label for="inCityA">Kotamu</label>
+              <input id="inCityA" type="text" maxlength="24" required>
+            </div>
+            <div class="form-field">
+              <label for="inCityB">Kota dia</label>
+              <input id="inCityB" type="text" maxlength="24" required>
+            </div>
+            <div class="form-field">
+              <label for="inTzA">Zona waktumu</label>
+              <select id="inTzA">
+                <option value="Asia/Jakarta">WIB (Jakarta/Bandung)</option>
+                <option value="Asia/Makassar">WITA (Makassar/Bali)</option>
+                <option value="Asia/Jayapura">WIT (Jayapura)</option>
+                <option value="Asia/Singapore">SGT / MYT</option>
+                <option value="Asia/Tokyo">JST (Tokyo)</option>
+                <option value="Europe/London">GMT/BST (London)</option>
+                <option value="Australia/Sydney">AEST (Sydney)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="inTzB">Zona waktu dia</label>
+              <select id="inTzB">
+                <option value="Asia/Jakarta">WIB (Jakarta/Bandung)</option>
+                <option value="Asia/Makassar">WITA (Makassar/Bali)</option>
+                <option value="Asia/Jayapura">WIT (Jayapura)</option>
+                <option value="Asia/Singapore">SGT / MYT</option>
+                <option value="Asia/Tokyo">JST (Tokyo)</option>
+                <option value="Europe/London">GMT/BST (London)</option>
+                <option value="Australia/Sydney">AEST (Sydney)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="inStartDate">Tanggal mulai cerita</label>
+              <input id="inStartDate" type="date">
+            </div>
+            <div class="form-field">
+              <label for="inMeetDate">Target tanggal ketemu</label>
+              <input id="inMeetDate" type="date">
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn-primary" type="submit" style="--btn-bg: var(--sage-deep);">Simpan Perubahan ✦</button>
+            <button class="btn-soft" id="clearMeetBtn" type="button">Kosongkan tanggal ketemu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'satu_langit_ldr_v1';
+
+      const defaultState = {
+        sky: 'senja',
+        soundOn: true,
+        mood: '',
+        nameA: 'Kamu',
+        nameB: 'Dia',
+        cityA: 'Bandung',
+        cityB: 'Makassar',
+        tzA: 'Asia/Jakarta',
+        tzB: 'Asia/Makassar',
+        startDate: '2026-02-14',
+        meetDate: '',
+        visited: [],
+        openedLetters: [],
+        customLetters: [],
+        touches: { peluk: 0, cium: 0, elus: 0, doa: 0 },
+        touchLog: [],
+        drawnReasons: [],
+        customReasons: [],
+        usedCoupons: [],
+        customCoupons: [],
+        bucketDone: [],
+        customBucket: [],
+        stickyNotes: [
+          { id: 'n1', text: 'Jangan lupa minum air putih ya hari ini, nanti aku marah versi imut.', color: '#fef0e8', by: 'Dari jauh', time: 'Hari ini' },
+          { id: 'n2', text: 'Kangen banget denger suara ketawamu yang tiba-tiba kenceng.', color: '#fdf6df', by: 'Penggemar #1', time: 'Hari ini' },
+          { id: 'n3', text: 'Malam ini kalau nggak sibuk, call bentar yuk sebelum tidur?', color: '#eaf5ef', by: 'Teman cerita', time: 'Hari ini' }
+        ],
+        selectedNoteColor: '#fef0e8'
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const p = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...p,
+            touches: { ...defaultState.touches, ...(p.touches || {}) }
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      const state = loadState();
+      let activeCapsule = null;
+      let activeLetterId = null;
+      let lastDrawnReason = '';
+      let audioCtx = null;
+      let synthTimer = null;
+      let playingTrackId = null;
+
+      const DAILY_LINES = [
+        'Selama masih menatap langit yang sama, rasanya kamu tetap dekat.',
+        'Jarak itu cuma angka di peta, sementara rasa tenangku tetap di kamu.',
+        'Nanti waktu kita ketemu, peluk pertamanya nggak boleh bentar.',
+        'Setiap malam selesai call, rasanya esok jadi sedikit lebih ringan.',
+        'Terima kasih sudah tetap sabar menunggu versi kita yang tanpa layar.',
+        'Satu notifikasi darimu saja sudah cukup bikin senyum sepanjang sore.',
+        'Kita mungkin beda kota, tapi arah pulangku tetap sama.'
+      ];
+
+      const MOOD_MESSAGES = {
+        kangen: 'Tarik napas pelan… coba buka Kapsul 02 dan kirim peluk virtual buatku sekarang.',
+        peluk: 'Ini peluk panjang banget dari jauh. Tahan ya, belum boleh dilepas!',
+        senyum: 'Alhamdulillah, simpen senyumnya baik-baik. Kalau bisa dibagi sedikit ke sini dong!',
+        capek: 'Istirahat dulu sebentar ya. Kamu udah keren banget bertahan sampai detik ini.',
+        semangat: 'Nah gitu dong! Aku selalu jadi barisan paling depan yang tepuk tangan buat kamu.'
+      };
+
+      const CAPSULES = [
+        {
+          id: 1, num: '01', icon: '💌', title: 'Buka Saat…',
+          desc: 'Amplop kecil yang boleh kamu buka sesuai suasana hatimu hari ini.',
+          cta: 'Buka amplop',
+          bg: 'linear-gradient(135deg, #fef0e8, #fffaf6)',
+          border: '#f0cbb7', accent: '#cf7d59', deep: '#b8623d',
+          confetti: ['#f4b89c', '#fde2d4', '#f2d37c', '#ffffff']
+        },
+        {
+          id: 2, num: '02', icon: '🫧', title: 'Tombol Rindu',
+          desc: 'Ketuk buat kirim peluk, cium, elus kepala, atau doa kecil lintas kota.',
+          cta: 'Kirim rasa',
+          bg: 'linear-gradient(135deg, #f2eefc, #eef4fd)',
+          border: '#d4caf0', accent: '#715fb0', deep: '#5f4c9e',
+          confetti: ['#bfb1e8', '#dfd7f6', '#8ebce6', '#fff2c2']
+        },
+        {
+          id: 3, num: '03', icon: '🫙', title: 'Toples Hal Kecil',
+          desc: 'Goyang toples kaca ini dan ambil satu alasan random kenapa aku sayang kamu.',
+          cta: 'Ambil kertas',
+          bg: 'linear-gradient(135deg, #fdf6df, #fffdf4)',
+          border: '#ecd896', accent: '#b89128', deep: '#9a7719',
+          confetti: ['#f2d37c', '#faecc0', '#f4b89c', '#8fc0a9']
+        },
+        {
+          id: 4, num: '04', icon: '🎟️', title: 'Kupon Manja',
+          desc: 'Tiket digital khusus yang bisa kamu klaim kapan saja tanpa kedaluwarsa.',
+          cta: 'Lihat kupon',
+          bg: 'linear-gradient(135deg, #eaf5ef, #f5fbf7)',
+          border: '#b8dbc8', accent: '#4e876e', deep: '#3b6d57',
+          confetti: ['#8fc0a9', '#cce8da', '#f2d37c', '#ffffff']
+        },
+        {
+          id: 5, num: '05', icon: '💿', title: 'Mixtape Kita',
+          desc: 'Putar piringan hitam berisi melodi kotak musik pengantar rindu dan tidur.',
+          cta: 'Putar musik',
+          bg: 'linear-gradient(135deg, #e9f7f6, #f4fcfb)',
+          border: '#b2ddda', accent: '#3d8c88', deep: '#2d706c',
+          confetti: ['#82c8c5', '#c7ecea', '#f2d37c', '#8ebce6']
+        },
+        {
+          id: 6, num: '06', icon: '🗺️', title: 'Kencan Pertama',
+          desc: 'Daftar hal sederhana yang wajib kita centang saat akhirnya duduk berdampingan.',
+          cta: 'Cek daftar',
+          bg: 'linear-gradient(135deg, #ebf3fc, #f5f9fe)',
+          border: '#bdd6f2', accent: '#4d81b5', deep: '#376796',
+          confetti: ['#8ebce6', '#cce2f7', '#8fc0a9', '#f4b89c']
+        }
+      ];
+
+      const BASE_LETTERS = [
+        {
+          id: 'l1', title: 'Saat lagi kangen berat', hint: 'Buka kalau dada agak sesak karena jarak',
+          text: 'Kalau hari ini kangennya terasa lebih berisik dari biasanya, nggak apa-apa banget buat ngakuin itu. Jarak memang suka nyebelin, tapi aku ingin kamu tahu satu hal: di sisi lain layar ini, aku juga lagi mikirin kamu. Coba telepon atau kirim satu voice note singkat—dengar suara kamu sebentar saja biasanya sudah cukup bikin semuanya terasa lebih dekat.'
+        },
+        {
+          id: 'l2', title: 'Saat harimu terasa capek', hint: 'Buka setelah hari yang panjang',
+          text: 'Berhenti sebentar ya. Taruh HP-nya setelah selesai baca ini, minum air hangat atau rebahan nyaman. Kamu nggak harus selalu kelihatan kuat atau produktif setiap saat. Hari ini kamu sudah berusaha sebaik yang kamu bisa, dan itu sudah lebih dari cukup. Aku bangga banget sama kamu.'
+        },
+        {
+          id: 'l3', title: 'Saat kepala ramai overthinking', hint: 'Buka kalau pikiran mulai ke mana-mana',
+          text: 'Heh, pikiran yang nggak-nggak itu boleh disuruh duduk manis dulu nggak? Aku masih di sini, dan aku memilih kamu bukan hanya di hari-hari yang mudah, tapi juga di hari-hari yang bikin bingung. Kalau ada yang bikin resah, ceritain pelan-pelan. Kita urai bareng-bareng, bukan dipikul sendirian.'
+        },
+        {
+          id: 'l4', title: 'Saat butuh alasan buat senyum', hint: 'Buka kalau hari terasa datar',
+          text: 'Fun fact hari ini: entah di detik ke berapa, ada satu orang di kota berbeda yang lagi senyum-senyum sendiri gara-gara inget tingkah lucumu. Iya, aku! Terima kasih sudah jadi notifikasi favoritku dan sumber tawa paling mujarab.'
+        },
+        {
+          id: 'l5', title: 'Saat kita habis beda pendapat', hint: 'Buka kalau suasana lagi sedikit canggung',
+          text: 'Maaf ya kalau tadi kita sempat salah paham atau nada bicaranya kurang enak. Ingat, lawannya bukan kamu atau aku—lawannya cuma masalahnya. Aku tetap sayang kamu, dan aku selalu mau kita belajar ngobrol lebih lembut lagi dari sebelumnya.'
+        },
+        {
+          id: 'l6', title: 'Sebelum kamu tidur malam ini', hint: 'Buka pas sudah di kasur',
+          text: 'Selamat malam, kesayanganku. Lepaskan dulu semua beban hari ini di luar selimut. Semoga tidurmu nyenyak, mimpimu manis, dan besok bangun dengan hati yang lebih ringan. Sampai ketemu lagi di cerita esok pagi!'
+        }
+      ];
+
+      const BASE_REASONS = [
+        'Caramu tetap menyempatkan kabar walau hari lagi padat banget.',
+        'Suaramu yang langsung bikin suasana jadi tenang tiap baru angkat telepon.',
+        'Sisi kocakmu yang suka muncul di waktu yang nggak terduga.',
+        'Perhatian kecilmu seperti ngingetin makan atau hati-hati di jalan.',
+        'Ketulusanmu pas mendengarkan ceritaku yang kadang muter-muter.',
+        'Senyummu yang lewat layar saja tetap bisa menular ke sini.',
+        'Cara kita tetap bisa ketawa bareng cuma gara-gara hal paling receh.',
+        'Kesabaranmu menunggu waktu kita akhirnya bisa bertemu langsung.',
+        'Kamu nggak pernah lupa jadi dirimu sendiri yang apa adanya.',
+        'Keberadaanmu yang bikin dua kota berbeda terasa seperti satu rumah.'
+      ];
+
+      const BASE_COUPONS = [
+        { id: 'c1', title: 'Call Sampai Ketiduran', desc: 'Telepon malam tanpa batas durasi sampai salah satu mulai ngorok halus.' },
+        { id: 'c2', title: 'Request Film Bareng', desc: 'Kamu bebas pilih film apapun buat watch party malam minggu nanti.' },
+        { id: 'c3', title: 'Traktir Kopi / Jajanan', desc: 'Satu voucher kirim minuman atau camilan favorit langsung ke alamatmu.' },
+        { id: 'c4', title: 'Curhat Tanpa Disela', desc: '15 menit penuh buat cerita apa aja—aku fokus dengerin tanpa menghakimi.' },
+        { id: 'c5', title: 'Selfie Aneh Seketika', desc: 'Boleh minta satu foto selfie pose paling random detik ini juga.' },
+        { id: 'c6', title: 'Bebas Ngambek 10 Menit', desc: 'Aku wajib bujuk dengan kalimat manis sampai kamu senyum lagi.' }
+      ];
+
+      const TRACKS = [
+        { id: 'tr1', title: 'Hujan di Luar Jendela', mood: 'Kotak musik lembut · 72 BPM', tempo: 460, notes: [523.25, 659.25, 783.99, 659.25, 493.88, 659.25, 783.99, 659.25, 440.00, 523.25, 659.25, 523.25, 392.00, 493.88, 587.33, 493.88] },
+        { id: 'tr2', title: 'Telepon Sebelum Tidur', mood: 'Melodi tenang · 64 BPM', tempo: 520, notes: [392.00, 493.88, 587.33, 739.99, 659.25, 587.33, 493.88, 392.00, 440.00, 523.25, 659.25, 587.33, 523.25, 493.88, 440.00, 392.00] },
+        { id: 'tr3', title: 'Kopi Sore Tanpamu', mood: 'Lofi hangat · 80 BPM', tempo: 410, notes: [349.23, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00, 329.63, 392.00, 493.88, 587.33, 523.25, 493.88, 440.00, 392.00] },
+        { id: 'tr4', title: 'Lampu Kota dari Jauh', mood: 'Bintang malam · 68 BPM', tempo: 500, notes: [440.00, 523.25, 659.25, 880.00, 783.99, 659.25, 523.25, 493.88, 392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 523.25, 440.00] },
+        { id: 'tr5', title: 'Pulang ke Kamu', mood: 'Ceria manis · 84 BPM', tempo: 380, notes: [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 523.25, 392.00] }
+      ];
+
+      const BASE_BUCKET = [
+        { id: 'b1', text: 'Peluk pertama yang lama banget pas baru ketemu' },
+        { id: 'b2', text: 'Jalan sore santai sambil beli es krim atau kopi' },
+        { id: 'b3', text: 'Foto photobooth pakai pose paling nggak jaim' },
+        { id: 'b4', text: 'Makan malam bareng tanpa sibuk lihat layar HP' },
+        { id: 'b5', text: 'Nonton bioskop duduk bersebelahan' },
+        { id: 'b6', text: 'Bikin foto ulang di tempat yang sering kita bahas' }
+      ];
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function burst(colors, origin = { x: 0.5, y: 0.45 }, count = 42) {
+        if (typeof confetti !== 'function') return;
+        confetti({ particleCount: count, spread: 70, startVelocity: 25, origin, colors });
+      }
+
+      // Web Audio API
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playChime(notes = [523.25, 659.25, 783.99]) {
+        if (!state.soundOn) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        notes.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.085);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.085);
+          gain.gain.exponentialRampToValueAtTime(0.065, now + i * 0.085 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.085 + 0.5);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.085);
+          osc.stop(now + i * 0.085 + 0.54);
+        });
+      }
+
+      function stopTrack() {
+        if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+        playingTrackId = null;
+      }
+
+      function toggleTrack(track) {
+        if (playingTrackId === track.id) {
+          stopTrack();
+          if (activeCapsule === 5) renderCapsuleBody(5);
+          return;
+        }
+        stopTrack();
+        if (!state.soundOn) {
+          toast('Nyalakan tombol Suara di kanan atas dulu ya ♪');
+          return;
+        }
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        playingTrackId = track.id;
+        let idx = 0;
+        const tick = () => {
+          const freq = track.notes[idx % track.notes.length];
+          idx++;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.075, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.62);
+        };
+        tick();
+        synthTimer = setInterval(tick, track.tempo);
+        if (activeCapsule === 5) renderCapsuleBody(5);
+      }
+
+      // Sky & ambient
+      function applySky(sky) {
+        state.sky = sky;
+        document.body.dataset.sky = sky;
+        document.querySelectorAll('.sky-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.skyChoice === sky);
+        });
+        const iconMap = { pagi: '🕊️', senja: '✈️', malam: '🌙' };
+        document.getElementById('bridgeIcon').textContent = iconMap[sky] || '✈️';
+        renderAmbient();
+        saveState();
+      }
+
+      function renderAmbient() {
+        const layer = document.getElementById('ambientLayer');
+        const glyphs = state.sky === 'malam'
+          ? ['✦', '✧', '·', '⋆']
+          : state.sky === 'pagi'
+            ? ['☁', '✦', '◦', '✧']
+            : ['✧', '✦', '◦', '♡'];
+        let html = '';
+        for (let i = 0; i < 20; i++) {
+          const left = (i * 17 + 5) % 95;
+          const top = (i * 23 + 8) % 92;
+          const size = 12 + (i % 4) * 5;
+          const dur = 9 + (i % 5) * 2.4;
+          const delay = -(i * 0.9);
+          html += `<span class="floater" style="left:${left}%;top:${top}%;font-size:${size}px;--dur:${dur}s;--delay:${delay}s;">${glyphs[i % glyphs.length]}</span>`;
+        }
+        layer.innerHTML = html;
+      }
+
+      // Clocks & counters
+      function formatTime(tz) {
+        try {
+          return new Intl.DateTimeFormat('id-ID', {
+            hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz
+          }).format(new Date()).replace('.', ':');
+        } catch {
+          return '--:--';
+        }
+      }
+
+      function tzShort(tz) {
+        const map = {
+          'Asia/Jakarta': 'WIB', 'Asia/Makassar': 'WITA', 'Asia/Jayapura': 'WIT',
+          'Asia/Singapore': 'SGT', 'Asia/Tokyo': 'JST', 'Europe/London': 'UK', 'Australia/Sydney': 'AEST'
+        };
+        return map[tz] || '';
+      }
+
+      function updateHeaderInfo() {
+        document.getElementById('brandText').textContent = `Satu Langit · ${state.nameA} & ${state.nameB}`;
+        document.getElementById('nameA').textContent = state.nameA;
+        document.getElementById('nameB').textContent = state.nameB;
+        document.getElementById('cityA').textContent = `${state.cityA} · ${tzShort(state.tzA)}`;
+        document.getElementById('cityB').textContent = `${state.cityB} · ${tzShort(state.tzB)}`;
+        document.getElementById('timeA').textContent = formatTime(state.tzA);
+        document.getElementById('timeB').textContent = formatTime(state.tzB);
+
+        // Days together
+        const startEl = document.getElementById('daysTogetherChip');
+        if (state.startDate) {
+          const s = new Date(`${state.startDate}T00:00:00`);
+          const days = Math.max(0, Math.floor((Date.now() - s.getTime()) / 86400000));
+          startEl.textContent = `♡ Bersama ${days} hari`;
+        } else {
+          startEl.textContent = '♡ Cerita sedang berjalan';
+        }
+
+        // Meetup countdown
+        const meetEl = document.getElementById('meetupChip');
+        if (state.meetDate) {
+          const t = new Date(`${state.meetDate}T00:00:00`);
+          const diff = Math.ceil((t.getTime() - Date.now()) / 86400000);
+          meetEl.textContent = diff > 0
+            ? `✈ Ketemu ${diff} hari lagi`
+            : diff === 0 ? '🎉 Hari ini ketemu!' : '✓ Sudah bertemu!';
+        } else {
+          meetEl.textContent = '✈ Ketemu: Segera';
+        }
+
+        // Daily quote deterministic per date
+        const now = new Date();
+        const idx = (now.getFullYear() + now.getMonth() * 31 + now.getDate()) % DAILY_LINES.length;
+        document.getElementById('dailyLine').textContent = `“${DAILY_LINES[idx]}”`;
+
+        // Sound button
+        document.getElementById('soundToggleBtn').classList.toggle('active', state.soundOn);
+        document.getElementById('soundLabel').textContent = state.soundOn ? 'Suara Aktif' : 'Suara Hening';
+        document.getElementById('soundIcon').textContent = state.soundOn ? '♪' : '♩';
+      }
+
+      // Mood buttons
+      function updateMoodUI() {
+        document.querySelectorAll('.mood-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.mood === state.mood);
+        });
+        document.getElementById('moodReply').textContent = state.mood
+          ? MOOD_MESSAGES[state.mood]
+          : 'Pilih salah satu mood di atas buat baca pesan kecilku.';
+      }
+
+      // Capsules Grid
+      function renderCapsules() {
+        const grid = document.getElementById('capsuleGrid');
+        grid.innerHTML = CAPSULES.map((c) => {
+          const visited = state.visited.includes(c.id);
+          return `
+            <button
+              type="button"
+              class="capsule-card"
+              data-cap-id="${c.id}"
+              style="--c-bg:${c.bg};--c-border:${c.border};--c-accent:${c.accent};--c-deep:${c.deep};"
+            >
+              <div class="capsule-top">
+                <div class="capsule-badge-row">
+                  <span class="capsule-num">Pojok ${c.num}</span>
+                  <span class="capsule-status">${visited ? '✓ Sudah dibuka' : 'Siap dibuka'}</span>
+                </div>
+                <div class="capsule-icon-wrap">${c.icon}</div>
+                <h3 class="capsule-title">${c.title}</h3>
+                <p class="capsule-desc">${c.desc}</p>
+              </div>
+              <div class="capsule-bottom">
+                <span>${c.cta}</span>
+                <span class="capsule-arrow">→</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        document.getElementById('capsuleProgress').textContent = `${state.visited.length} / 6 pojok sudah disinggahi`;
+
+        grid.querySelectorAll('.capsule-card').forEach((card) => {
+          const id = Number(card.dataset.capId);
+          card.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            const r = card.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width - 0.5;
+            const py = (e.clientY - r.top) / r.height - 0.5;
+            card.style.setProperty('--rx', `${(-py * 8).toFixed(1)}deg`);
+            card.style.setProperty('--ry', `${(px * 9).toFixed(1)}deg`);
+          });
+          card.addEventListener('pointerleave', () => {
+            card.style.setProperty('--rx', '0deg');
+            card.style.setProperty('--ry', '0deg');
+          });
+          card.addEventListener('click', (e) => {
+            const c = CAPSULES.find((x) => x.id === id);
+            playChime([523.25, 659.25, 783.99]);
+            const r = card.getBoundingClientRect();
+            burst(c.confetti, {
+              x: (r.left + r.width / 2) / window.innerWidth,
+              y: (r.top + r.height / 2) / window.innerHeight
+            }, 34);
+            if (!state.visited.includes(id)) {
+              state.visited.push(id);
+              saveState();
+              renderCapsules();
+            }
+            openCapsule(id);
+          });
+        });
+      }
+
+      function openCapsule(id) {
+        activeCapsule = id;
+        const c = CAPSULES.find((x) => x.id === id);
+        if (!c) return;
+        document.getElementById('modalCard').style.setProperty('--m-accent', c.accent);
+        document.getElementById('modalBanner').style.background = c.bg;
+        document.getElementById('modalKicker').textContent = `Pojok ${c.num}`;
+        document.getElementById('modalTitle').textContent = `${c.icon} ${c.title}`;
+        renderCapsuleBody(id);
+        document.getElementById('capsuleModal').classList.add('open');
+      }
+
+      function closeCapsule() {
+        stopTrack();
+        document.getElementById('capsuleModal').classList.remove('open');
+        activeCapsule = null;
+      }
+
+      function renderCapsuleBody(id) {
+        const body = document.getElementById('modalBody');
+
+        if (id === 1) {
+          const allLetters = [...BASE_LETTERS, ...state.customLetters];
+          const chosen = allLetters.find((l) => l.id === activeLetterId) || null;
+          body.innerHTML = `
+            <p style="font-size:0.9rem;color:var(--ink-soft);margin-bottom:12px;">
+              Pilih salah satu amplop di bawah sesuai apa yang lagi kamu rasakan sekarang:
+            </p>
+            <div class="env-grid">
+              ${allLetters.map((l) => {
+                const open = state.openedLetters.includes(l.id);
+                return `
+                  <button type="button" class="env-btn ${open ? 'opened' : ''}" data-lid="${l.id}">
+                    <strong>${open ? '📖' : '✉️'} ${escapeHtml(l.title)}</strong>
+                    <span>${escapeHtml(l.hint || 'Surat manis buatan kalian')}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${chosen ? `
+              <div class="letter-view">
+                <h3>${escapeHtml(chosen.title)}</h3>
+                <p>${escapeHtml(chosen.text)}</p>
+                <div class="letter-sign">— dari ${escapeHtml(state.nameA)} untuk ${escapeHtml(state.nameB)} ♡</div>
+              </div>
+            ` : ''}
+            <form class="inline-form" id="addLetterForm" style="margin-top:16px;">
+              <input class="inline-input" id="inLetterTitle" placeholder="Judul amplop (mis. Saat hujan sore)" maxlength="45" required>
+              <input class="inline-input" id="inLetterText" placeholder="Isi surat singkatnya..." maxlength="320" required>
+              <button class="btn-primary" type="submit" style="--btn-bg:var(--peach-deep);">Tambah</button>
+            </form>
+          `;
+          body.querySelectorAll('.env-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              activeLetterId = btn.dataset.lid;
+              if (!state.openedLetters.includes(activeLetterId)) {
+                state.openedLetters.push(activeLetterId);
+                saveState();
+              }
+              playChime([587.33, 783.99]);
+              renderCapsuleBody(1);
+            });
+          });
+          body.querySelector('#addLetterForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = body.querySelector('#inLetterTitle').value.trim();
+            const text = body.querySelector('#inLetterText').value.trim();
+            if (!title || !text) return;
+            const nid = 'cl_' + Date.now();
+            state.customLetters.push({ id: nid, title, hint: 'Amplop tambahan', text });
+            activeLetterId = nid;
+            saveState();
+            playChime([659.25, 880]);
+            renderCapsuleBody(1);
+            toast('Amplop baru tersimpan!');
+          });
+        } else if (id === 2) {
+          const total = Object.values(state.touches).reduce((a, b) => a + b, 0);
+          body.innerHTML = `
+            <div class="hug-stage">
+              <div style="font-family:'Caveat',cursive;font-size:1.55rem;color:var(--lilac-deep);">
+                ${escapeHtml(state.cityA)} ⇢ ${escapeHtml(state.cityB)}
+              </div>
+              <p style="font-size:0.88rem;max-width:420px;margin:4px auto 0;">
+                Ketuk tombol tengah atau pilih jenis perhatian di bawah buat dikirimkan langsung ke ${escapeHtml(state.nameB)}.
+              </p>
+              <div class="pulse-ring-wrap">
+                <span class="pulse-ring"></span>
+                <span class="pulse-ring"></span>
+                <button class="pulse-core" id="bigHugBtn" type="button" aria-label="Kirim peluk besar">🤍</button>
+              </div>
+              <div style="font-weight:700;font-size:0.9rem;">Total kehangatan terkirim: ${total}×</div>
+              <div class="touch-grid">
+                <button type="button" class="touch-btn" data-tk="peluk"><span>🫂 Kirim Peluk</span><span class="touch-count">${state.touches.peluk}</span></button>
+                <button type="button" class="touch-btn" data-tk="cium"><span>😘 Kirim Cium</span><span class="touch-count">${state.touches.cium}</span></button>
+                <button type="button" class="touch-btn" data-tk="elus"><span>🫶 Elus Kepala</span><span class="touch-count">${state.touches.elus}</span></button>
+                <button type="button" class="touch-btn" data-tk="doa"><span>✨ Kirim Doa</span><span class="touch-count">${state.touches.doa}</span></button>
+              </div>
+            </div>
+            ${state.touchLog.length ? `
+              <div class="hug-log">
+                ${state.touchLog.slice(0, 6).map((row) => `
+                  <div class="hug-log-item"><span>${escapeHtml(row.label)}</span><span>${escapeHtml(row.time)}</span></div>
+                `).join('')}
+              </div>
+            ` : ''}
+          `;
+          const send = (key, label) => {
+            state.touches[key] = (state.touches[key] || 0) + 1;
+            const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            state.touchLog.unshift({ label, time: nowStr });
+            state.touchLog = state.touchLog.slice(0, 12);
+            saveState();
+            playChime([523.25, 659.25, 987.77]);
+            burst(['#bfb1e8', '#f4b89c', '#8ebce6', '#fff4c2'], { x: 0.5, y: 0.45 }, 22);
+            renderCapsuleBody(2);
+          };
+          body.querySelector('#bigHugBtn').addEventListener('click', () => send('peluk', `Peluk hangat untuk ${state.nameB}`));
+          body.querySelectorAll('.touch-btn').forEach((b) => {
+            const labels = {
+              peluk: `Peluk erat untuk ${state.nameB}`,
+              cium: `Cium jauh untuk ${state.nameB}`,
+              elus: `Elus kepala lembut untuk ${state.nameB}`,
+              doa: `Doa baik terkirim untuk ${state.nameB}`
+            };
+            b.addEventListener('click', () => send(b.dataset.tk, labels[b.dataset.tk]));
+          });
+        } else if (id === 3) {
+          const allReasons = [...BASE_REASONS, ...state.customReasons];
+          const remaining = allReasons.filter((r) => !state.drawnReasons.includes(r));
+          body.innerHTML = `
+            <div class="jar-stage">
+              <svg class="jar-svg" id="jarSvg" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" aria-label="Goyang toples">
+                <rect x="40" y="10" width="60" height="16" rx="7" fill="#c99f68"/>
+                <rect x="46" y="24" width="48" height="10" rx="4" fill="#dfbe8e"/>
+                <path d="M36 38 C24 44, 20 62, 20 116 C20 138, 34 148, 70 148 C106 148, 120 138, 120 116 C120 62, 116 44, 104 38 Z" fill="#fffdf6" stroke="#b9d4c7" stroke-width="4"/>
+                <rect x="34" y="96" width="24" height="18" rx="6" transform="rotate(-14 34 96)" fill="#f4b89c"/>
+                <rect x="64" y="106" width="26" height="18" rx="6" transform="rotate(10 64 106)" fill="#f2d37c"/>
+                <rect x="86" y="88" width="22" height="16" rx="6" transform="rotate(-18 86 88)" fill="#8fc0a9"/>
+                <rect x="48" y="120" width="28" height="16" rx="6" transform="rotate(6 48 120)" fill="#bfb1e8"/>
+                <rect x="78" y="124" width="24" height="14" rx="5" transform="rotate(-9 78 124)" fill="#8ebce6"/>
+                <path d="M34 56 C30 70, 30 92, 32 108" stroke="rgba(255,255,255,0.85)" stroke-width="5" stroke-linecap="round"/>
+              </svg>
+              <p style="font-size:0.86rem;color:var(--ink-soft);">
+                Tersisa <strong>${remaining.length}</strong> dari ${allReasons.length} kertas lipat di dalam toples.
+              </p>
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+                <button class="btn-primary" id="drawReasonBtn" type="button" style="--btn-bg:var(--butter-deep);">Ambil 1 Kertas ✦</button>
+                <button class="btn-soft" id="refillJarBtn" type="button">Isi Ulang</button>
+              </div>
+              ${lastDrawnReason ? `<div class="drawn-paper">“${escapeHtml(lastDrawnReason)}”</div>` : ''}
+            </div>
+            <form class="inline-form" id="addReasonForm">
+              <input class="inline-input" id="inReason" placeholder="Tambah alasan atau kenangan kecil baru..." maxlength="160" required>
+              <button class="btn-primary" type="submit" style="--btn-bg:var(--sage-deep);">Masukkan</button>
+            </form>
+          `;
+          const pullPaper = () => {
+            const jar = body.querySelector('#jarSvg');
+            jar.classList.remove('jar-shake');
+            void jar.offsetWidth;
+            jar.classList.add('jar-shake');
+            let pool = allReasons.filter((r) => !state.drawnReasons.includes(r));
+            if (pool.length === 0) {
+              state.drawnReasons = [];
+              pool = [...allReasons];
+              toast('Semua sudah terbaca, toples diisi ulang ✨');
+            }
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            state.drawnReasons.push(pick);
+            lastDrawnReason = pick;
+            saveState();
+            playChime([523.25, 783.99, 1046.5]);
+            setTimeout(() => renderCapsuleBody(3), 180);
+          };
+          body.querySelector('#jarSvg').addEventListener('click', pullPaper);
+          body.querySelector('#drawReasonBtn').addEventListener('click', pullPaper);
+          body.querySelector('#refillJarBtn').addEventListener('click', () => {
+            state.drawnReasons = [];
+            lastDrawnReason = '';
+            saveState();
+            renderCapsuleBody(3);
+            toast('Toples siap diambil lagi!');
+          });
+          body.querySelector('#addReasonForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = body.querySelector('#inReason').value.trim();
+            if (!val) return;
+            state.customReasons.push(val);
+            saveState();
+            playChime([659.25, 880]);
+            renderCapsuleBody(3);
+            toast('Kertas baru dilipat & masuk toples!');
+          });
+        } else if (id === 4) {
+          const allCoupons = [...BASE_COUPONS, ...state.customCoupons];
+          body.innerHTML = `
+            <p style="font-size:0.9rem;color:var(--ink-soft);margin-bottom:14px;">
+              Klik tombol <strong>Klaim</strong> untuk memakai kupon (atau kembalikan jika mau disimpan lagi):
+            </p>
+            <div class="coupon-grid">
+              ${allCoupons.map((c) => {
+                const used = state.usedCoupons.includes(c.id);
+                return `
+                  <div class="coupon-card ${used ? 'used' : ''}">
+                    ${used ? '<span class="coupon-stamp">Terpakai</span>' : ''}
+                    <div>
+                      <h4>${escapeHtml(c.title)}</h4>
+                      <p>${escapeHtml(c.desc)}</p>
+                    </div>
+                    <button type="button" class="btn-soft" data-cid="${c.id}" style="align-self:flex-start;">
+                      ${used ? '↺ Simpan lagi' : '✓ Klaim sekarang'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <form class="inline-form" id="addCouponForm" style="margin-top:16px;">
+              <input class="inline-input" id="inCouponTitle" placeholder="Nama kupon baru..." maxlength="40" required>
+              <input class="inline-input" id="inCouponDesc" placeholder="Syarat manisnya..." maxlength="90" required>
+              <button class="btn-primary" type="submit" style="--btn-bg:var(--sage-deep);">Buat Kupon</button>
+            </form>
+          `;
+          body.querySelectorAll('[data-cid]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const cid = btn.dataset.cid;
+              const idx = state.usedCoupons.indexOf(cid);
+              if (idx >= 0) {
+                state.usedCoupons.splice(idx, 1);
+                toast('Kupon kembali aktif!');
+              } else {
+                state.usedCoupons.push(cid);
+                playChime([523.25, 659.25, 783.99]);
+                burst(['#8fc0a9', '#f2d37c', '#ffffff'], { x: 0.5, y: 0.5 }, 26);
+                toast('Kupon berhasil diklaim! Tagih ke dia ya 🤭');
+              }
+              saveState();
+              renderCapsuleBody(4);
+            });
+          });
+          body.querySelector('#addCouponForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = body.querySelector('#inCouponTitle').value.trim();
+            const desc = body.querySelector('#inCouponDesc').value.trim();
+            if (!title || !desc) return;
+            state.customCoupons.push({ id: 'cc_' + Date.now(), title, desc });
+            saveState();
+            renderCapsuleBody(4);
+            toast('Kupon baru ditambahkan!');
+          });
+        } else if (id === 5) {
+          const current = TRACKS.find((t) => t.id === playingTrackId) || TRACKS[0];
+          body.innerHTML = `
+            <div class="vinyl-box">
+              <div class="vinyl-disc ${playingTrackId ? 'spinning' : ''}"></div>
+              <div class="vinyl-meta">
+                <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.7;">
+                  ${playingTrackId ? 'Sedang diputar' : 'Siap diputar'}
+                </div>
+                <h3>${escapeHtml(current.title)}</h3>
+                <p>${escapeHtml(current.mood)}</p>
+                <button class="btn-primary" id="mainPlayBtn" type="button" style="--btn-bg:var(--teal-deep);">
+                  ${playingTrackId ? '■ Hentikan' : '▶ Putar sekarang'}
+                </button>
+              </div>
+            </div>
+            <div class="track-list">
+              ${TRACKS.map((t) => `
+                <div class="track-row ${playingTrackId === t.id ? 'active' : ''}" data-tid="${t.id}">
+                  <div>
+                    <strong>${playingTrackId === t.id ? '♪ ' : ''}${escapeHtml(t.title)}</strong>
+                    <span>${escapeHtml(t.mood)}</span>
+                  </div>
+                  <span style="font-weight:700;font-size:0.8rem;">${playingTrackId === t.id ? 'Stop' : 'Putar'}</span>
+                </div>
+              `).join('')}
+            </div>
+            <p style="font-size:0.78rem;color:var(--ink-muted);text-align:center;margin-top:12px;">
+              Semua melodi dimainkan lembut langsung dari synthesizer bawaan tanpa perlu file eksternal.
+            </p>
+          `;
+          body.querySelector('#mainPlayBtn').addEventListener('click', () => toggleTrack(current));
+          body.querySelectorAll('.track-row').forEach((row) => {
+            row.addEventListener('click', () => {
+              const t = TRACKS.find((x) => x.id === row.dataset.tid);
+              if (t) toggleTrack(t);
+            });
+          });
+        } else if (id === 6) {
+          const allBucket = [...BASE_BUCKET, ...state.customBucket];
+          const doneCount = allBucket.filter((b) => state.bucketDone.includes(b.id)).length;
+          const pct = allBucket.length ? Math.round((doneCount / allBucket.length) * 100) : 0;
+          body.innerHTML = `
+            <div class="progress-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:700;">
+                <span>Progres kencan impian kita</span>
+                <span>${doneCount} / ${allBucket.length} (${pct}%)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+            <div class="bucket-list">
+              ${allBucket.map((b) => {
+                const done = state.bucketDone.includes(b.id);
+                return `
+                  <div class="bucket-item ${done ? 'done' : ''}" data-bid="${b.id}" role="checkbox" aria-checked="${done}" tabindex="0">
+                    <span class="b-check">${done ? '✓' : ''}</span>
+                    <span class="b-text">${escapeHtml(b.text)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <form class="inline-form" id="addBucketForm">
+              <input class="inline-input" id="inBucket" placeholder="Tambah rencana kencan pertama lainnya..." maxlength="100" required>
+              <button class="btn-primary" type="submit" style="--btn-bg:var(--sky-deep);">Tambah</button>
+            </form>
+          `;
+          body.querySelectorAll('.bucket-item').forEach((item) => {
+            const toggle = () => {
+              const bid = item.dataset.bid;
+              const i = state.bucketDone.indexOf(bid);
+              if (i >= 0) {
+                state.bucketDone.splice(i, 1);
+              } else {
+                state.bucketDone.push(bid);
+                playChime([523.25, 659.25, 783.99]);
+              }
+              saveState();
+              renderCapsuleBody(6);
+            };
+            item.addEventListener('click', toggle);
+            item.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+            });
+          });
+          body.querySelector('#addBucketForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = body.querySelector('#inBucket').value.trim();
+            if (!val) return;
+            state.customBucket.push({ id: 'cb_' + Date.now(), text: val });
+            saveState();
+            renderCapsuleBody(6);
+            toast('Rencana baru ditambahkan ke daftar!');
+          });
+        }
+      }
+
+      // Sticky Notes
+      function renderNotes() {
+        const grid = document.getElementById('notesGrid');
+        document.getElementById('noteCountChip').textContent = `${state.stickyNotes.length} catatan`;
+        const rots = [-2, 1.5, -1, 2, -1.6, 1.1];
+        grid.innerHTML = state.stickyNotes.map((n, i) => `
+          <article class="sticky-note" style="background:${n.color};--rot:${rots[i % rots.length]}deg;">
+            <p>${escapeHtml(n.text)}</p>
+            <div class="sticky-meta">
+              <span>${escapeHtml(n.by || state.nameA)} · ${escapeHtml(n.time || 'Baru saja')}</span>
+              <button class="note-del" type="button" data-nid="${n.id}" aria-label="Hapus catatan">&times;</button>
+            </div>
+          </article>
+        `).join('');
+
+        grid.querySelectorAll('.note-del').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.stickyNotes = state.stickyNotes.filter((n) => n.id !== btn.dataset.nid);
+            saveState();
+            renderNotes();
+            toast('Catatan dilepas dari papan');
+          });
+        });
+      }
+
+      // Events
+      document.querySelectorAll('.sky-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applySky(btn.dataset.skyChoice));
+      });
+
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        if (!state.soundOn) stopTrack();
+        saveState();
+        updateHeaderInfo();
+        if (state.soundOn) playChime([523.25, 659.25]);
+      });
+
+      document.querySelectorAll('.mood-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mood = btn.dataset.mood;
+          saveState();
+          updateMoodUI();
+          playChime([587.33, 659.25]);
+        });
+      });
+
+      document.querySelectorAll('.swatch').forEach((sw) => {
+        sw.addEventListener('click', () => {
+          state.selectedNoteColor = sw.dataset.color;
+          document.querySelectorAll('.swatch').forEach((x) => x.classList.toggle('active', x === sw));
+        });
+      });
+
+      document.getElementById('noteForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('noteInput');
+        const txt = input.value.trim();
+        if (!txt) return;
+        const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        state.stickyNotes.unshift({
+          id: 'n_' + Date.now(),
+          text: txt,
+          color: state.selectedNoteColor || '#fef0e8',
+          by: state.nameA,
+          time
+        });
+        input.value = '';
+        saveState();
+        renderNotes();
+        playChime([523.25, 783.99]);
+        toast('Catatan baru tertempel! ✦');
+      });
+
+      document.getElementById('modalCloseBtn').addEventListener('click', closeCapsule);
+      document.getElementById('capsuleModal').addEventListener('click', (e) => {
+        if (e.target.id === 'capsuleModal') closeCapsule();
+      });
+      document.getElementById('prevCapBtn').addEventListener('click', () => {
+        if (!activeCapsule) return;
+        stopTrack();
+        openCapsule(activeCapsule === 1 ? 6 : activeCapsule - 1);
+      });
+      document.getElementById('nextCapBtn').addEventListener('click', () => {
+        if (!activeCapsule) return;
+        stopTrack();
+        const next = activeCapsule === 6 ? 1 : activeCapsule + 1;
+        if (!state.visited.includes(next)) {
+          state.visited.push(next);
+          saveState();
+          renderCapsules();
+        }
+        openCapsule(next);
+      });
+
+      // Settings Modal
+      const settingsModal = document.getElementById('settingsModal');
+      document.getElementById('settingsBtn').addEventListener('click', () => {
+        document.getElementById('inNameA').value = state.nameA;
+        document.getElementById('inNameB').value = state.nameB;
+        document.getElementById('inCityA').value = state.cityA;
+        document.getElementById('inCityB').value = state.cityB;
+        document.getElementById('inTzA').value = state.tzA;
+        document.getElementById('inTzB').value = state.tzB;
+        document.getElementById('inStartDate').value = state.startDate || '';
+        document.getElementById('inMeetDate').value = state.meetDate || '';
+        settingsModal.classList.add('open');
+      });
+      document.getElementById('settingsCloseBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.classList.remove('open');
+      });
+      document.getElementById('clearMeetBtn').addEventListener('click', () => {
+        document.getElementById('inMeetDate').value = '';
+      });
+      document.getElementById('settingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.nameA = document.getElementById('inNameA').value.trim() || 'Kamu';
+        state.nameB = document.getElementById('inNameB').value.trim() || 'Dia';
+        state.cityA = document.getElementById('inCityA').value.trim() || 'Bandung';
+        state.cityB = document.getElementById('inCityB').value.trim() || 'Makassar';
+        state.tzA = document.getElementById('inTzA').value;
+        state.tzB = document.getElementById('inTzB').value;
+        state.startDate = document.getElementById('inStartDate').value || '';
+        state.meetDate = document.getElementById('inMeetDate').value || '';
+        saveState();
+        updateHeaderInfo();
+        settingsModal.classList.remove('open');
+        toast('Pengaturan kalian tersimpan ✦');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeCapsule();
+          settingsModal.classList.remove('open');
+        }
+      });
+
+      // Init
+      applySky(state.sky || 'senja');
+      updateHeaderInfo();
+      updateMoodUI();
+      renderCapsules();
+      renderNotes();
+      setInterval(updateHeaderInfo, 15000);
+    })();
+  </script>
+</body>
+</html>
